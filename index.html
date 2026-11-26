@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="S344 Salon Management System – Hệ thống đặt lịch Salon & Spa trực tuyến (Mã dự án S344-SALON).">
+  <title>S344 Salon & Spa – Hệ thống Đặt lịch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: { DEFAULT: '#C9A54C', light: '#E6CF8F', dark: '#9E7A2B' },
+            cream: { DEFAULT: '#FAF6EE', dark: '#F1E9D8' },
+            charcoal: { DEFAULT: '#1C1B19', light: '#2C2A27', soft: '#5A5650' }
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased">
+  <div id="app-shell" class="min-h-screen flex flex-col">
+
+    <!-- ============ HEADER ============ -->
+    <header id="site-header" class="site-header sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-6">
+        <a href="#salons" class="flex items-center gap-3 shrink-0" aria-label="S344 Salon & Spa – Trang chủ">
+          <span class="brand-mark">S</span>
+          <span class="leading-tight">
+            <span class="block font-display text-xl text-white tracking-wide">S344 <span class="text-gold">Salon & Spa</span></span>
+            <span class="block text-[10px] uppercase tracking-[0.35em] text-white/50">Luxury Booking System</span>
+          </span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Điều hướng chính">
+          <a href="#salons" class="nav-link" data-nav="salons">Salon & Spa</a>
+          <a href="#specialists" class="nav-link" data-nav="specialists">Chuyên viên</a>
+          <a href="#my-bookings" class="nav-link" data-nav="my-bookings">Lịch hẹn của tôi</a>
+          <a href="#feedback" class="nav-link" data-nav="feedback">Gửi phản hồi</a>
+        </nav>
+        <div id="auth-area" class="hidden lg:flex items-center"></div>
+        <button id="mobile-menu-btn" type="button" class="lg:hidden text-gold text-2xl px-2" aria-label="Mở menu" aria-expanded="false" aria-controls="mobile-menu">☰</button>
+      </div>
+      <div id="mobile-menu" class="lg:hidden hidden border-t border-gold/20 bg-charcoal">
+        <nav class="px-4 py-4 flex flex-col gap-1" aria-label="Điều hướng di động">
+          <a href="#salons" class="nav-link" data-nav="salons">Salon & Spa</a>
+          <a href="#specialists" class="nav-link" data-nav="specialists">Chuyên viên</a>
+          <a href="#my-bookings" class="nav-link" data-nav="my-bookings">Lịch hẹn của tôi</a>
+          <a href="#feedback" class="nav-link" data-nav="feedback">Gửi phản hồi</a>
+          <div id="auth-area-mobile" class="pt-4 mt-2 border-t border-white/10"></div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="flex-1">
+
+      <!-- ============ VIEW: ĐĂNG NHẬP (HR-2) ============ -->
+      <section id="view-login" class="view" aria-labelledby="login-title">
+        <div class="auth-wrapper">
+          <div class="auth-visual hidden lg:flex">
+            <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1400&q=80" alt="Không gian S344 Salon" class="absolute inset-0 w-full h-full object-cover" referrerpolicy="no-referrer">
+            <div class="absolute inset-0 bg-gradient-to-br from-charcoal/90 via-charcoal/70 to-gold-dark/50"></div>
+            <div class="relative z-10 p-12 flex flex-col justify-end h-full text-white">
+              <p class="section-eyebrow text-gold-light">S344 Salon Management System</p>
+              <h2 class="font-display text-4xl leading-tight mt-2">Nâng tầm vẻ đẹp,<br><em class="text-gold-light">đặt lịch trong một chạm.</em></h2>
+              <p class="mt-4 text-white/75 max-w-md">Chọn chi nhánh, dịch vụ, chuyên viên và sản phẩm chăm sóc sắc đẹp yêu thích – tất cả trong một hành trình liền mạch.</p>
+            </div>
+          </div>
+          <div class="auth-panel">
+            <form id="login-form" class="auth-card" novalidate>
+              <p class="section-eyebrow">HR-2 · Đăng nhập</p>
+              <h1 id="login-title" class="font-display text-3xl text-charcoal">Chào mừng trở lại</h1>
+              <p class="text-sm text-charcoal-soft mt-2 mb-6">Đăng nhập bằng Tên đăng nhập (User ID) và Mật khẩu của bạn.</p>
+              <div id="login-alert" class="hidden"></div>
+              <div class="space-y-4 mt-4">
+                <div>
+                  <label for="login-userid" class="label-lux">Tên đăng nhập (User ID)</label>
+                  <input id="login-userid" name="userId" type="text" class="input-lux" autocomplete="username" placeholder="Ví dụ: khachhang1" required>
+                </div>
+                <div>
+                  <div class="flex justify-between items-center">
+                    <label for="login-password" class="label-lux">Mật khẩu</label>
+                    <button type="button" id="forgot-password-btn" class="text-xs text-gold-dark hover:underline underline-offset-2 mb-1.5">Quên mật khẩu?</button>
+                  </div>
+                  <div class="relative">
+                    <input id="login-password" name="password" type="password" class="input-lux pr-16" autocomplete="current-password" placeholder="••••••" required>
+                    <button type="button" class="password-toggle" data-toggle-password="login-password" aria-pressed="false">Hiện</button>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-gold btn-lg w-full mt-6">Đăng nhập</button>
+              <p class="text-sm text-center text-charcoal-soft mt-5">Chưa có tài khoản? <a href="#register" class="text-gold-dark font-semibold hover:underline underline-offset-2">Đăng ký ngay</a></p>
+              <div class="demo-box mt-6">
+                <p class="text-xs uppercase tracking-widest text-gold-dark font-semibold">Tài khoản mẫu (Demo)</p>
+                <p class="text-xs text-charcoal-soft mt-1">Mật khẩu chung: <code>123456</code></p>
+                <div class="flex gap-2 mt-3">
+                  <button type="button" class="btn btn-outline btn-sm flex-1" data-demo-user="khachhang1">khachhang1</button>
+                  <button type="button" class="btn btn-outline btn-sm flex-1" data-demo-user="khachhang2">khachhang2</button>
+                </div>
+              </div>
+              <a href="#salons" class="block text-center text-xs text-charcoal-soft mt-5 hover:text-gold-dark">Xem danh sách Salon không cần đăng nhập →</a>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW: ĐĂNG KÝ (HR-1) ============ -->
+      <section id="view-register" class="view" aria-labelledby="register-title">
+        <div class="auth-wrapper">
+          <div class="auth-visual hidden lg:flex">
+            <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1400&q=80" alt="Không gian spa S344" class="absolute inset-0 w-full h-full object-cover" referrerpolicy="no-referrer">
+            <div class="absolute inset-0 bg-gradient-to-br from-charcoal/90 via-charcoal/70 to-gold-dark/50"></div>
+            <div class="relative z-10 p-12 flex flex-col justify-end h-full text-white">
+              <p class="section-eyebrow text-gold-light">Thành viên S344</p>
+              <h2 class="font-display text-4xl leading-tight mt-2">Tạo tài khoản,<br><em class="text-gold-light">chủ động lịch làm đẹp.</em></h2>
+              <ul class="mt-6 space-y-2 text-white/80 text-sm">
+                <li>✦ Đặt lịch 24/7 tại 3 chi nhánh cao cấp</li>
+                <li>✦ Chọn chuyên viên yêu thích & nhiều dịch vụ cùng lúc</li>
+                <li>✦ Theo dõi lịch hẹn & gửi phản hồi sau dịch vụ</li>
+              </ul>
+            </div>
+          </div>
+          <div class="auth-panel">
+            <form id="register-form" class="auth-card" novalidate>
+              <p class="section-eyebrow">HR-1 · Đăng ký</p>
+              <h1 id="register-title" class="font-display text-3xl text-charcoal">Tạo tài khoản mới</h1>
+              <p class="text-sm text-charcoal-soft mt-2 mb-6">Mật khẩu được mã hóa SHA-256 trước khi lưu trữ.</p>
+              <div id="register-alert" class="hidden"></div>
+              <div class="grid sm:grid-cols-2 gap-4 mt-4">
+                <div class="sm:col-span-2">
+                  <label for="reg-fullname" class="label-lux">Họ và tên</label>
+                  <input id="reg-fullname" name="fullName" type="text" class="input-lux" autocomplete="name" placeholder="Nguyễn Văn A">
+                  <p class="field-error" data-error-for="fullName"></p>
+                </div>
+                <div>
+                  <label for="reg-phone" class="label-lux">Số điện thoại</label>
+                  <input id="reg-phone" name="phone" type="tel" class="input-lux" autocomplete="tel" placeholder="0901234567">
+                  <p class="field-error" data-error-for="phone"></p>
+                </div>
+                <div>
+                  <label for="reg-email" class="label-lux">Email</label>
+                  <input id="reg-email" name="email" type="email" class="input-lux" autocomplete="email" placeholder="ten@gmail.com">
+                  <p class="field-error" data-error-for="email"></p>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="reg-userid" class="label-lux">Tên đăng nhập (User ID)</label>
+                  <input id="reg-userid" name="userId" type="text" class="input-lux" autocomplete="username" placeholder="4–20 ký tự, không dấu">
+                  <p class="field-error" data-error-for="userId"></p>
+                </div>
+                <div>
+                  <label for="reg-password" class="label-lux">Mật khẩu</label>
+                  <div class="relative">
+                    <input id="reg-password" name="password" type="password" class="input-lux pr-16" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
+                    <button type="button" class="password-toggle" data-toggle-password="reg-password" aria-pressed="false">Hiện</button>
+                  </div>
+                  <p class="field-error" data-error-for="password"></p>
+                </div>
+                <div>
+                  <label for="reg-confirm" class="label-lux">Xác nhận mật khẩu</label>
+                  <div class="relative">
+                    <input id="reg-confirm" name="confirmPassword" type="password" class="input-lux pr-16" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
+                    <button type="button" class="password-toggle" data-toggle-password="reg-confirm" aria-pressed="false">Hiện</button>
+                  </div>
+                  <p class="field-error" data-error-for="confirmPassword"></p>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-gold btn-lg w-full mt-6">Đăng ký tài khoản</button>
+              <p class="text-sm text-center text-charcoal-soft mt-5">Đã có tài khoản? <a href="#login" class="text-gold-dark font-semibold hover:underline underline-offset-2">Đăng nhập</a></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW: DANH SÁCH SALON (HR-3) ============ -->
+      <section id="view-salons" class="view" aria-labelledby="salons-title">
+        <div class="hero">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 relative z-10">
+            <p class="section-eyebrow text-gold-light">HR-3 · Hệ thống chi nhánh</p>
+            <h1 id="salons-title" class="font-display text-4xl sm:text-5xl text-white leading-tight max-w-3xl">Trải nghiệm <em class="text-gold-light">Salon & Spa</em> đẳng cấp tại S344</h1>
+            <p id="salons-greeting" class="text-white/75 mt-4 max-w-2xl"></p>
+            <div class="flex flex-wrap gap-6 mt-8 text-white/80 text-sm">
+              <span>🕗 Mở cửa 08:00 – 22:00 mỗi ngày</span>
+              <span>☎ Hotline 1900 3440</span>
+              <span>💳 Thanh toán tại quầy</span>
+            </div>
+          </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div id="salon-list" class="grid md:grid-cols-2 xl:grid-cols-3 gap-8"></div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW: CHI TIẾT SALON (HR-3) ============ -->
+      <section id="view-salon-detail" class="view">
+        <div id="salon-detail-content"></div>
+      </section>
+
+      <!-- ============ VIEW: CẤU HÌNH ĐẶT LỊCH & E-COMMERCE (HR-4) ============ -->
+      <section id="view-booking-config" class="view">
+        <div id="booking-config-content"></div>
+      </section>
+
+      <!-- ============ VIEW: CHỌN NGÀY GIỜ (HR-5) ============ -->
+      <section id="view-booking-time" class="view">
+        <div id="booking-time-content"></div>
+      </section>
+
+      <!-- ============ VIEW: LỊCH HẸN CỦA TÔI (HR-6) ============ -->
+      <section id="view-my-bookings" class="view">
+        <div id="my-bookings-content"></div>
+      </section>
+
+      <!-- ============ VIEW: ĐỘI NGŨ CHUYÊN VIÊN (HR-7) ============ -->
+      <section id="view-specialists" class="view" aria-labelledby="specialists-title">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div class="mb-8">
+            <p class="section-eyebrow">HR-7 · Đội ngũ chuyên viên</p>
+            <h1 id="specialists-title" class="section-title">Chuyên viên tư vấn & làm đẹp</h1>
+            <div class="gold-divider"></div>
+            <p class="text-charcoal-soft max-w-3xl">Tìm chuyên viên phù hợp theo chi nhánh và lĩnh vực chuyên môn. Điểm đánh giá được cập nhật ngay khi khách hàng gửi phản hồi.</p>
+          </div>
+          <div class="card-lux p-5 mb-8 flex flex-col md:flex-row md:items-end gap-4">
+            <div class="flex-1">
+              <label for="filter-salon" class="label-lux">Chi nhánh Salon</label>
+              <select id="filter-salon" class="input-lux"><option value="">Tất cả chi nhánh</option></select>
+            </div>
+            <div class="flex-1">
+              <label for="filter-specialty" class="label-lux">Lĩnh vực chuyên môn</label>
+              <select id="filter-specialty" class="input-lux"><option value="">Tất cả lĩnh vực</option></select>
+            </div>
+            <div class="flex items-center gap-4">
+              <span id="specialist-count" class="text-sm text-charcoal-soft whitespace-nowrap"></span>
+              <button type="button" id="filter-reset" class="btn btn-outline">Xóa bộ lọc</button>
+            </div>
+          </div>
+          <div id="specialist-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW: GỬI PHẢN HỒI (HR-8) ============ -->
+      <section id="view-feedback" class="view">
+        <div id="feedback-content"></div>
+      </section>
+
+      <!-- ============ VIEW: KHÔNG TÌM THẤY ============ -->
+      <section id="view-not-found" class="view">
+        <div class="max-w-3xl mx-auto px-4 py-24 text-center">
+          <p class="font-display text-7xl text-gold">404</p>
+          <h1 class="font-display text-3xl mt-4">Không tìm thấy trang</h1>
+          <p class="text-charcoal-soft mt-2">Đường dẫn bạn truy cập không tồn tại trong hệ thống S344.</p>
+          <a href="#salons" class="btn btn-gold mt-8">Về danh sách Salon</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer id="site-footer" class="site-footer">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="brand-mark">S</span>
+              <span class="font-display text-xl text-white">S344 <span class="text-gold">Salon & Spa</span></span>
+            </div>
+            <p class="text-sm text-white/60 mt-3 leading-relaxed">Hệ thống Đặt lịch Salon & Spa – S344 Salon Management System (Mã dự án: S344-SALON).</p>
+          </div>
+          <div class="text-sm md:text-right">
+            <p class="text-white/80">☎ Hotline: <strong class="text-gold">1900 3440</strong></p>
+            <p class="text-white/60 mt-1">08:00 – 22:00 hằng ngày</p>
+          </div>
+        </div>
+        <div class="mt-8 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <p class="text-xs text-white/40">© 2026 S344-SALON · Deliverable D1 – SRS & Product Backlog v2.0</p>
+            <p id="seed-meta" class="text-xs text-white/40 mt-1"></p>
+          </div>
+          <button type="button" id="reset-seed-btn" class="btn btn-outline-light btn-sm">⟲ Khôi phục dữ liệu gốc (Reset Seed Data)</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============ TOAST & MODAL ============ -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="flex items-start justify-between gap-4 px-6 pt-6">
+        <h2 id="modal-title" class="font-display text-2xl text-charcoal"></h2>
+        <button type="button" class="text-2xl leading-none text-charcoal-soft hover:text-charcoal" data-modal-close aria-label="Đóng">×</button>
+      </div>
+      <div id="modal-body" class="px-6 py-5 max-h-[65vh] overflow-y-auto"></div>
+      <div id="modal-actions" class="px-6 pb-6 flex flex-wrap justify-end gap-3"></div>
+    </div>
+  </div>
+
+  <script src="js/seed-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
